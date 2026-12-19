@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Barista's Oven — By Ann Ndegwa</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,400;1,500;1,600&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Tailwind Theme Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: "#FAF6F0",
+            sand: "#F2EAE0",
+            espresso: "#3B2314",
+            "espresso-mid": "#4A2C1A",
+            "espresso-soft": "#633D26",
+            caramel: "#C58B55",
+            "caramel-light": "#E5C3A3",
+            "caramel-dark": "#A87042",
+          },
+          fontFamily: {
+            serif: ["'Playfair Display'", "Georgia", "serif"],
+            sans: ["'Inter'", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Smooth custom transitions for drawer and modal */
+    .drawer-enter {
+      transform: translateX(0%);
+    }
+    .drawer-exit {
+      transform: translateX(100%);
+    }
+    /* Subtle texture background for warm photo fallbacks */
+    .placeholder-pattern {
+      background-image: radial-gradient(rgba(197, 139, 85, 0.16) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    /* Custom scrollbar for a polished feel */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF6F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C58B55;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-cream text-espresso font-sans antialiased overflow-x-hidden selection:bg-caramel/30 selection:text-espresso">
+
+  <!-- 1. STICKY HEADER -->
+  <header class="sticky top-0 z-40 w-full bg-cream/95 backdrop-blur-md border-b border-espresso/10">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- Brand Logo & Title -->
+      <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-10 h-10 rounded-full bg-espresso text-cream flex items-center justify-center shadow-sm group-hover:bg-espresso-mid transition-colors shrink-0">
+          <!-- Coffee Cup Inline SVG -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+            <line x1="6" x2="6" y1="2" y2="4" />
+            <line x1="10" x2="10" y1="2" y2="4" />
+            <line x1="14" x2="14" y1="2" y2="4" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <p class="font-serif font-bold text-base sm:text-lg text-espresso tracking-tight">The Barista's Oven</p>
+          <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] text-caramel">BY ANN NDEGWA</p>
+        </div>
+      </a>
+
+      <!-- Hamburger Menu Button -->
+      <button
+        id="menu-open-btn"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+        class="p-2.5 rounded-xl text-espresso hover:bg-sand transition-colors focus:outline-none focus:ring-2 focus:ring-caramel/50"
+      >
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" x2="20" y1="6" y2="6" />
+          <line x1="4" x2="20" y1="12" y2="12" />
+          <line x1="4" x2="20" y1="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE NAVIGATION DRAWER & BACKDROP -->
+  <div id="drawer-backdrop" class="fixed inset-0 z-50 bg-espresso/50 backdrop-blur-xs opacity-0 pointer-events-none transition-opacity duration-300" aria-hidden="true"></div>
+  <aside
+    id="mobile-drawer"
+    class="fixed top-0 right-0 z-50 h-full w-72 max-w-[82vw] bg-cream shadow-2xl drawer-exit transition-transform duration-300 ease-out flex flex-col justify-between p-6 border-l border-espresso/10"
+    aria-label="Site navigation"
+  >
+    <div>
+      <div class="flex items-center justify-between pb-6 border-b border-espresso/10">
+        <div>
+          <p class="font-serif font-bold text-lg text-espresso">Menu</p>
+          <p class="text-[10px] uppercase tracking-[0.14em] text-caramel font-semibold">The Barista's Oven</p>
+        </div>
+        <button
+          id="menu-close-btn"
+          type="button"
+          aria-label="Close navigation menu"
+          class="p-2 rounded-xl text-espresso hover:bg-sand transition-colors"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" x2="6" y1="6" y2="18" />
+            <line x1="6" x2="18" y1="6" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <nav class="mt-6 flex flex-col gap-2">
+        <a href="#about" class="drawer-link px-4 py-3 rounded-xl font-medium text-espresso hover:bg-sand transition-colors flex items-center justify-between">
+          <span>About Ann</span>
+          <span class="text-caramel">&rarr;</span>
+        </a>
+        <a href="#skills" class="drawer-link px-4 py-3 rounded-xl font-medium text-espresso hover:bg-sand transition-colors flex items-center justify-between">
+          <span>Skills &amp; Craft</span>
+          <span class="text-caramel">&rarr;</span>
+        </a>
+        <a href="#gallery" class="drawer-link px-4 py-3 rounded-xl font-medium text-espresso hover:bg-sand transition-colors flex items-center justify-between">
+          <span>Portfolio Gallery</span>
+          <span class="text-caramel">&rarr;</span>
+        </a>
+        <a href="#videos" class="drawer-link px-4 py-3 rounded-xl font-medium text-espresso hover:bg-sand transition-colors flex items-center justify-between">
+          <span>In Action (Videos)</span>
+          <span class="text-caramel">&rarr;</span>
+        </a>
+        <a href="#waitlist" class="drawer-link px-4 py-3 rounded-xl font-medium text-espresso hover:bg-sand transition-colors flex items-center justify-between">
+          <span>Future Menu &amp; Pre-Orders</span>
+          <span class="text-caramel">&rarr;</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="pt-6 border-t border-espresso/10">
+      <a
+        href="https://instagram.com/the_baristas_oven"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-espresso text-cream text-sm font-medium hover:bg-espresso-mid transition-colors"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+        </svg>
+        <span>@the_baristas_oven</span>
+      </a>
+    </div>
+  </aside>
+
+  <main id="top">
+    <!-- 2. HERO SECTION -->
+    <section class="relative px-4 sm:px-6 pt-10 pb-12 sm:pt-14 sm:pb-16 bg-gradient-to-b from-cream via-cream to-sand/70">
+      <div class="mx-auto max-w-2xl text-center">
+        <!-- Pill Badge -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sand border border-caramel/30 mb-6">
+          <span class="w-2 h-2 rounded-full bg-caramel animate-pulse"></span>
+          <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-espresso-mid">Orders Launching Soon &bull; Nairobi, Kenya</span>
+        </div>
+
+        <!-- Headline -->
+        <h1 class="font-serif font-bold text-3xl sm:text-5xl text-espresso leading-[1.15] tracking-tight">
+          Where Specialty Coffee Meets
+          <span class="block italic font-medium text-caramel mt-1">Artisan Pastry</span>
+        </h1>
+
+        <!-- Short Intro -->
+        <p class="mt-5 text-sm sm:text-base text-espresso-soft leading-relaxed max-w-xl mx-auto">
+          Welcome to the digital home of <strong class="font-semibold text-espresso">Ann Ndegwa</strong> &mdash; a Certified Barista &amp; Pastry Chef in Nairobi crafting precision espresso pours, silky latte art, and warm, laminated pastries built with passion and patience.
+        </p>
+
+        <!-- Two Stacked Buttons -->
+        <div class="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-md mx-auto">
+          <a
+            href="#gallery"
+            class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-espresso text-cream font-medium text-sm shadow-md hover:bg-espresso-mid active:scale-[0.99] transition-all"
+          >
+            <span>Explore My Work</span>
+            <span aria-hidden="true">&darr;</span>
+          </a>
+          <a
+            href="https://instagram.com/the_baristas_oven"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-sand/80 border border-espresso/15 text-espresso font-medium text-sm hover:bg-sand hover:border-caramel/50 active:scale-[0.99] transition-all"
+          >
+            <svg class="w-4 h-4 text-caramel shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+            </svg>
+            <span>Follow @the_baristas_oven</span>
+          </a>
+        </div>
+
+        <!-- Three Highlight Stats -->
+        <div class="mt-10 pt-7 border-t border-espresso/10 grid grid-cols-3 gap-2 sm:gap-4 max-w-lg mx-auto">
+          <div class="text-center">
+            <p class="font-serif font-bold text-lg sm:text-2xl text-espresso">18g–20g</p>
+            <p class="text-[11px] sm:text-xs text-espresso-soft mt-0.5">Espresso Precision</p>
+          </div>
+          <div class="text-center border-x border-espresso/10 px-1">
+            <p class="font-serif font-bold text-lg sm:text-2xl text-espresso">Beacon</p>
+            <p class="text-[11px] sm:text-xs text-espresso-soft mt-0.5">Pastry Institute</p>
+          </div>
+          <div class="text-center">
+            <p class="font-serif font-bold text-lg sm:text-2xl text-espresso">100%</p>
+            <p class="text-[11px] sm:text-xs text-espresso-soft mt-0.5">Handcrafted Love</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Split Photo Showcase (Placeholder Slots ready for user's own photos) -->
+      <div class="mx-auto max-w-3xl mt-10 grid grid-cols-2 gap-3 sm:gap-5">
+        <!-- Slot 1: Pastry Showcase -->
+        <div class="relative aspect-[4/5] rounded-2xl overflow-hidden bg-gradient-to-br from-sand via-[#EAE0D3] to-[#DFD0BC] border border-caramel/25 shadow-md placeholder-pattern flex flex-col items-center justify-center p-4 text-center">
+          <img src="images/pastry-and-baking-images/classic-iced-cake.jpeg" alt="Classic iced cake" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+        </div>
+
+        <!-- Slot 2: Coffee Bar Showcase -->
+        <div class="relative aspect-[4/5] rounded-2xl overflow-hidden bg-gradient-to-br from-espresso-mid via-espresso to-[#24130D] border border-caramel/30 shadow-md flex flex-col items-center justify-center p-4 text-center translate-y-3 sm:translate-y-4">
+          <img src="images/latte-images/mocha.jpeg" alt="Mocha latte" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MEET THE MAKER (ABOUT) -->
+    <section id="about" class="px-4 sm:px-6 py-16 sm:py-20 bg-sand/45 border-y border-espresso/5">
+      <div class="mx-auto max-w-2xl">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-caramel mb-3">Meet the Maker</p>
+        <h2 class="font-serif font-bold text-3xl sm:text-4xl text-espresso leading-tight">
+          A Dual Craft Born From Coffee Bars &amp; Warm Ovens
+        </h2>
+
+        <div class="mt-6 space-y-4 text-sm sm:text-base text-espresso-soft leading-relaxed">
+          <p>
+            Hello, I'm <strong class="font-semibold text-espresso">Ann Ndegwa</strong>, the hands and heart behind <em class="font-serif text-espresso">The Barista's Oven</em>. Based in Nairobi, Kenya, my journey began with a deep appreciation for the quiet ritual of a well-pulled espresso shot &mdash; dialing in the grind, measuring 18g to 20g doses with care, and steaming milk into velvety microfoam ready for hearts and tulips.
+          </p>
+          <p>
+            To complement the coffee bar, I pursued formal pastry and baking training at <strong class="font-semibold text-espresso">Beacon Institute</strong>. From folding butter into delicate laminated croissants to rolling out soft cinnamon rolls and decorating celebration cakes with buttercream, royal icing, and rolled fondant, I discovered how naturally bakery craft and specialty coffee belong together.
+          </p>
+        </div>
+
+        <!-- Left-bordered Italic Quote Card -->
+        <blockquote class="mt-8 bg-cream rounded-2xl p-6 border border-espresso/5 border-l-4 border-l-caramel shadow-sm">
+          <p class="font-serif italic text-base sm:text-lg text-espresso leading-relaxed">
+            "Today, The Barista's Oven is my living portfolio &mdash; a place to share every pour, bake, and milestone as I build toward opening for custom orders and bringing my vision of <strong class="font-semibold">Bakes &amp; Brews</strong> to life."
+          </p>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 4. SKILLS & CRAFT (DUAL EXPERTISE) -->
+    <section id="skills" class="px-4 sm:px-6 py-16 sm:py-20 bg-cream">
+      <div class="mx-auto max-w-3xl">
+        <div class="text-center max-w-lg mx-auto mb-10">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-caramel mb-2">Dual Expertise</p>
+          <h2 class="font-serif font-bold text-3xl sm:text-4xl text-espresso">Skills &amp; Craft</h2>
+          <p class="mt-3 text-sm sm:text-base text-espresso-soft">
+            Precision behind the espresso machine meets patience and artistry at the baking bench.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Light Card: The Barista's Bar -->
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border border-espresso/10 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-espresso text-cream flex items-center justify-center shadow-sm">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                    <line x1="6" x2="6" y1="2" y2="4" />
+                    <line x1="10" x2="10" y1="2" y2="4" />
+                    <line x1="14" x2="14" y1="2" y2="4" />
+                  </svg>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-sand text-espresso-mid text-[10px] font-semibold uppercase tracking-[0.14em]">Coffee Bar</span>
+              </div>
+
+              <h3 class="font-serif font-bold text-2xl text-espresso">The Barista's Bar</h3>
+              <p class="mt-2.5 text-sm text-espresso-soft leading-relaxed">
+                Mastering extraction variables, temperature control, and milk texture to serve balanced, aromatic cups every single time.
+              </p>
+
+              <ul class="mt-6 space-y-4">
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 w-5 h-5 rounded-full bg-caramel/15 text-caramel flex items-center justify-center shrink-0">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                  </span>
+                  <div>
+                    <p class="text-sm font-semibold text-espresso">Espresso Dial-In &amp; Extraction</p>
+                    <p class="text-xs text-espresso-soft mt-0.5">Balanced 18g–20g dosing, grind calibration, and shot timing.</p>
+                  </div>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 w-5 h-5 rounded-full bg-caramel/15 text-caramel flex items-center justify-center shrink-0">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                  </span>
+                  <div>
+                    <p class="text-sm font-semibold text-espresso">Silky Microfoam &amp; Latte Art</p>
+                    <p class="text-xs text-espresso-soft mt-0.5">Controlled free-pour hearts, tulips, and rosettas for every serve.</p>
+      <!-- Split Photo Showcase -->
+      <div class="mx-auto max-w-3xl mt-10 grid grid-cols-2 gap-3 sm:gap-5">
+        <!-- Slot 1: Cinnamon Rolls -->
+        <div class="relative aspect-[4/5] rounded-2xl overflow-hidden bg-gradient-to-br from-sand via-[#EAE0D3] to-[#DFD0BC] border border-caramel/25 shadow-md placeholder-pattern flex flex-col items-center justify-center text-center">
+          <img
+            src="images/pastry-and-baking-images/cinnamon-rolls.jpeg"
+            alt="Warm Cinnamon Rolls by The Barista's Oven"
+            class="absolute inset-0 w-full h-full object-cover"
+            onerror="this.style.display='none'"
+          />
+          <div class="p-4 flex flex-col items-center justify-center">
+            <p class="font-serif font-semibold text-sm sm:text-base text-espresso">Warm Cinnamon Rolls</p>
+            <p class="text-[11px] text-espresso-soft mt-1">Freshly baked daily</p>
+          </div>
+          <div class="absolute bottom-2.5 left-2.5 right-2.5 bg-espresso/75 backdrop-blur-xs text-cream text-[11px] font-medium px-3 py-1.5 rounded-xl text-left">
+            Warm Cinnamon Rolls
+          </div>
+        </div>
+
+        <!-- Slot 2: Mocha -->
+        <div class="relative aspect-[4/5] rounded-2xl overflow-hidden bg-gradient-to-br from-espresso-mid via-espresso to-[#24130D] border border-caramel/30 shadow-md flex flex-col items-center justify-center text-center translate-y-3 sm:translate-y-4">
+          <img
+            src="images/latte-images/mocha.jpeg"
+            alt="Specialty Mocha Latte Art by Ann Ndegwa"
+            class="absolute inset-0 w-full h-full object-cover"
+            onerror="this.style.display='none'"
+          />
+          <div class="p-4 flex flex-col items-center justify-center">
+            <p class="font-serif font-semibold text-sm sm:text-base text-cream">Specialty Mocha</p>
+            <p class="text-[11px] text-caramel-light/85 mt-1">Silky espresso pour</p>
+          </div>
+          <div class="absolute bottom-2.5 left-2.5 right-2.5 bg-cream/90 backdrop-blur-xs text-espresso text-[11px] font-semibold px-3 py-1.5 rounded-xl text-left">
+            Specialty Mocha Pour
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MEET THE MAKER (ABOUT) -->
+    <section id="about" class="px-4 sm:px-6 py-16 sm:py-20 bg-sand/45 border-y border-espresso/5">
+      <div class="mx-auto max-w-3xl">
+        <div class="max-w-2xl">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-caramel mb-3">Meet the Maker</p>
+          <h2 class="font-serif font-bold text-3xl sm:text-4xl text-espresso leading-tight">
+            A Dual Craft Born From Coffee Bars &amp; Warm Ovens
+          </h2>
+
+          <div class="mt-6 space-y-4 text-sm sm:text-base text-espresso-soft leading-relaxed">
+            <p>
+              Hello, I'm <strong class="font-semibold text-espresso">Ann Ndegwa</strong>, the hands and heart behind <em class="font-serif text-espresso">The Barista's Oven</em>. Based in Nairobi, Kenya, my journey began with a deep appreciation for the quiet ritual of a well-pulled espresso shot &mdash; dialing in the grind, measuring 18g to 20g doses with care, and steaming milk into velvety microfoam ready for hearts and tulips.
+            </p>
+            <p>
+              To complement the coffee bar, I pursued formal pastry and baking training at <strong class="font-semibold text-espresso">Beacon Institute</strong>. From folding butter into delicate laminated croissants to rolling out soft cinnamon rolls and decorating celebration cakes with buttercream, royal icing, and rolled fondant, I discovered how naturally bakery craft and specialty coffee belong together.
+            </p>
+          </div>
+
+          <!-- Left-bordered Italic Quote Card -->
+          <blockquote class="mt-8 bg-cream rounded-2xl p-6 border border-espresso/5 border-l-4 border-l-caramel shadow-sm">
+            <p class="font-serif italic text-base sm:text-lg text-espresso leading-relaxed">
+              "Today, The Barista's Oven is my living portfolio &mdash; a place to share every pour, bake, and milestone as I build toward opening for custom orders and bringing my vision of <strong class="font-semibold">Bakes &amp; Brews</strong> to life."
+            </p>
+          </blockquote>
+        </div>
+
+        <!-- Ann's Behind-the-Scenes Photo Strip -->
+        <div class="mt-10 grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-sand border border-caramel/25 shadow-sm placeholder-pattern">
+            <img src="images/Ann-images/Ann-baking.jpeg" alt="Ann baking in the kitchen" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+          </div>
+          <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-sand border border-caramel/25 shadow-sm placeholder-pattern">
+            <img src="images/Ann-images/Ann-coffee-making.jpeg" alt="Ann making coffee" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+          </div>
+          <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-sand border border-caramel/25 shadow-sm placeholder-pattern">
+            <img src="images/Ann-images/Ann-brushing-buns.jpeg" alt="Ann brushing freshly baked buns" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+          </div>
+          <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-sand border border-caramel/25 shadow-sm placeholder-pattern">
+            <img src="images/Ann-images/Ann-in-baking-gown.jpeg" alt="Ann in baking gown" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+          </div>
+          <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-sand border border-caramel/25 shadow-sm placeholder-pattern col-span-2 sm:col-span-1">
+            <img src="images/Ann-images/Ann-smiling-while-at-barista-bar-section.jpeg" alt="Ann smiling at the barista bar" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PORTFOLIO GALLERY -->
+    <section id="gallery" class="px-4 sm:px-6 py-16 sm:py-20 bg-sand/50 border-t border-espresso/5">
+      <div class="mx-auto max-w-4xl">
+        <div class="text-center max-w-lg mx-auto mb-8">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-caramel mb-2">Portfolio Showcase</p>
+          <h2 class="font-serif font-bold text-3xl sm:text-4xl text-espresso">Bakes &amp; Brews Gallery</h2>
+          <p class="mt-2.5 text-sm text-espresso-soft">
+            Tap any creation to read the story behind it. Ready for your own photos anytime.
+          </p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="filter-container" class="flex flex-wrap items-center justify-center gap-2 mb-10" role="tablist" aria-label="Filter portfolio items">
+          <button type="button" data-filter="All" class="filter-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-espresso text-cream shadow-sm">
+            All
+          </button>
+          <button type="button" data-filter="Coffee & Drinks" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-cream text-espresso border border-espresso/15 hover:border-caramel">
+            Coffee &amp; Drinks
+          </button>
+          <button type="button" data-filter="Pastries & Cakes" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-cream text-espresso border border-espresso/15 hover:border-caramel">
+            Pastries &amp; Cakes
+          </button>
+          <button type="button" data-filter="Ann at Work" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-cream text-espresso border border-espresso/15 hover:border-caramel">
+            Ann at Work
+          </button>
+        </div>
+
+        <!-- Gallery Grid -->
+        <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Cards populated via JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5B. IN ACTION (VIDEO SHOWCASE) -->
+    <section id="videos" class="px-4 sm:px-6 py-16 sm:py-20 bg-cream border-t border-espresso/5">
+      <div class="mx-auto max-w-4xl">
+        <div class="text-center max-w-lg mx-auto mb-10">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-caramel mb-2">Behind the Bar</p>
+          <h2 class="font-serif font-bold text-3xl sm:text-4xl text-espresso">In Action</h2>
+          <p class="mt-2.5 text-sm text-espresso-soft">
+            Watch Ann pour, mix, and craft signature drinks in real time.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <!-- Video 1: Iced Tea Pour -->
+          <div class="bg-white rounded-3xl overflow-hidden border border-espresso/10 shadow-sm flex flex-col">
+            <div class="relative bg-espresso aspect-[9/14] sm:aspect-[4/5] max-h-[480px] w-full flex items-center justify-center">
+              <video
+                src="videos/ann-videos/iced-tea-video.mp4"
+                controls
+                playsinline
+                preload="metadata"
+                class="w-full h-full object-cover"
+              >
+                Your browser does not support HTML5 video.
+              </video>
+            </div>
+            <div class="p-5">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-sand text-espresso-mid text-[10px] font-semibold uppercase tracking-wide mb-1.5">Video Clip</span>
+              <h3 class="font-serif font-bold text-xl text-espresso">Iced Tea Pour</h3>
+              <p class="mt-1 text-xs sm:text-sm text-espresso-soft">Chilled strawberry iced tea layered and finished fresh behind the bar.</p>
+            </div>
+          </div>
+
+          <!-- Video 2: Mixing a Signature Drink -->
+          <div class="bg-white rounded-3xl overflow-hidden border border-espresso/10 shadow-sm flex flex-col">
+            <div class="relative bg-espresso aspect-[9/14] sm:aspect-[4/5] max-h-[480px] w-full flex items-center justify-center">
+              <video
+                src="videos/ann-videos/short-video-of-ann-mixing-a-drink.mp4"
+                controls
+                playsinline
+                preload="metadata"
+                class="w-full h-full object-cover"
+              >
+                Your browser does not support HTML5 video.
+              </video>
+            </div>
+            <div class="p-5">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-sand text-espresso-mid text-[10px] font-semibold uppercase tracking-wide mb-1.5">Video Clip</span>
+              <h3 class="font-serif font-bold text-xl text-espresso">Mixing a Signature Drink</h3>
+              <p class="mt-1 text-xs sm:text-sm text-espresso-soft">A quick look at Ann shaking and balancing a refreshing cold drink.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. COMING SOON & WAITLIST ("Be the First to Know") -->
+    <section id="waitlist" class="px-4 sm:px-6 py-16 sm:py-20 bg-espresso text-cream">
+      <div class="mx-auto max-w-3xl">
+        <div class="text-center max-w-xl mx-auto mb-10">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-caramel-light mb-2">Future Menu &amp; Pre-Orders</p>
+          <h2 class="font-serif font-bold text-3xl sm:text-4xl text-cream">Coming Soon</h2>
+          <p class="mt-3 text-sm sm:text-base text-cream/80 leading-relaxed">
+            <em class="font-serif">The Barista's Oven</em> is currently building toward our official launch in Nairobi. Here is a preview of what will soon be available for pre-order and collaborations:
+          </p>
+        </div>
+
+        <!-- Three Preview Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
+          <div class="rounded-2xl bg-espresso-mid border border-cream/10 p-5">
+            <div class="w-10 h-10 rounded-xl bg-caramel/20 text-caramel-light flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8" />
+                <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1" />
+                <path d="M2 21h20" />
+                <path d="M12 8v3" />
+                <path d="M12 4h.01" />
+              </svg>
+            </div>
+            <h3 class="font-serif font-bold text-lg text-cream">Custom Cakes</h3>
+            <p class="text-xs text-cream/70 mt-1.5 leading-relaxed">Buttercream &amp; fondant celebration cakes tailored to your theme.</p>
+          </div>
+
+          <div class="rounded-2xl bg-espresso-mid border border-cream/10 p-5">
+            <div class="w-10 h-10 rounded-xl bg-caramel/20 text-caramel-light flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                <path d="m3.3 7 8.7 5 8.7-5" />
+                <path d="M12 22V12" />
+              </svg>
+            </div>
+            <h3 class="font-serif font-bold text-lg text-cream">Pastry Boxes</h3>
+            <p class="text-xs text-cream/70 mt-1.5 leading-relaxed">Assorted flaky croissants, cinnamon rolls, and soft artisan buns.</p>
+          </div>
+
+          <div class="rounded-2xl bg-espresso-mid border border-cream/10 p-5">
+            <div class="w-10 h-10 rounded-xl bg-caramel/20 text-caramel-light flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                <line x1="6" x2="6" y1="2" y2="4" />
+                <line x1="10" x2="10" y1="2" y2="4" />
+                <line x1="14" x2="14" y1="2" y2="4" />
+              </svg>
+            </div>
+            <h3 class="font-serif font-bold text-lg text-cream">Coffee Events</h3>
+            <p class="text-xs text-cream/70 mt-1.5 leading-relaxed">Specialty espresso bars &amp; pop-up pours for intimate gatherings.</p>
+          </div>
+        </div>
+
+        <!-- White Waitlist Card -->
+        <div class="bg-cream text-espresso rounded-3xl p-6 sm:p-9 shadow-xl max-w-xl mx-auto">
+          <h3 class="font-serif font-bold text-2xl sm:text-3xl text-espresso">Be the First to Know</h3>
+          <p class="mt-2 text-sm text-espresso-soft leading-relaxed">
+            Leave your details to receive early access when orders open, or to connect regarding barista &amp; pastry opportunities.
+          </p>
+
+          <form id="waitlist-form" class="mt-6 space-y-4">
+            <div>
+              <label for="wl-name" class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid mb-1.5">Your Name</label>
+              <input
+                id="wl-name"
+                type="text"
+                required
+                placeholder="e.g., Wanjiku Mwangi"
+                class="w-full px-4 py-3 rounded-xl bg-white border border-espresso/15 text-sm text-espresso placeholder:text-espresso/40 focus:outline-none focus:ring-2 focus:ring-caramel/60 focus:border-caramel"
+              />
+            </div>
+
+            <div>
+              <label for="wl-contact" class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid mb-1.5">Email or WhatsApp Number</label>
+              <input
+                id="wl-contact"
+                type="text"
+                required
+                placeholder="e.g., you@example.com or +254 7XX XXX XXX"
+                class="w-full px-4 py-3 rounded-xl bg-white border border-espresso/15 text-sm text-espresso placeholder:text-espresso/40 focus:outline-none focus:ring-2 focus:ring-caramel/60 focus:border-caramel"
+              />
+            </div>
+
+            <div>
+              <label for="wl-interest" class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid mb-1.5">I'm Interested In...</label>
+              <select
+                id="wl-interest"
+                class="w-full px-4 py-3 rounded-xl bg-white border border-espresso/15 text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-caramel/60 focus:border-caramel"
+              >
+                <option value="Pastry Boxes & Croissants">Pastry Boxes &amp; Croissants</option>
+                <option value="Custom Cakes">Custom Cakes</option>
+                <option value="Coffee Events">Coffee Events</option>
+                <option value="Collaborations">Collaborations</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-espresso text-cream font-medium text-sm shadow-md hover:bg-espresso-mid active:scale-[0.99] transition-all"
+            >
+              <span>Notify Me When Orders Open</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" x2="11" y1="2" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+            </button>
+          </form>
+
+          <!-- In-page confirmation message -->
+          <div id="waitlist-success" class="hidden mt-5 rounded-2xl bg-caramel/15 border border-caramel/40 p-4 text-center">
+            <p class="font-serif font-bold text-lg text-espresso">Thank you for joining the list!</p>
+            <p id="waitlist-success-text" class="text-xs sm:text-sm text-espresso-soft mt-1"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. FOOTER -->
+  <footer class="bg-[#21120C] text-cream border-t border-cream/10 px-4 sm:px-6 py-12">
+    <div class="mx-auto max-w-4xl grid grid-cols-1 sm:grid-cols-3 gap-8">
+      <!-- Brand Summary -->
+      <div>
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-9 h-9 rounded-full bg-caramel text-espresso flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+              <line x1="6" x2="6" y1="2" y2="4" />
+              <line x1="10" x2="10" y1="2" y2="4" />
+              <line x1="14" x2="14" y1="2" y2="4" />
+            </svg>
+          </div>
+          <p class="font-serif font-bold text-lg text-cream">The Barista's Oven</p>
+        </div>
+        <p class="text-xs sm:text-sm text-cream/70 leading-relaxed">
+          Specialty coffee pours &amp; artisan baking by <strong class="text-cream">Ann Ndegwa</strong>. Crafting warm moments one cup and oven tray at a time.
+        </p>
+      </div>
+
+      <!-- Quick Links -->
+      <div>
+        <h4 class="font-serif font-semibold text-base text-cream mb-3">Quick Links</h4>
+        <ul class="space-y-2 text-sm text-cream/75">
+          <li><a href="#about" class="hover:text-caramel-light transition-colors">About Ann</a></li>
+          <li><a href="#skills" class="hover:text-caramel-light transition-colors">Skills &amp; Craft</a></li>
+          <li><a href="#gallery" class="hover:text-caramel-light transition-colors">Portfolio Gallery</a></li>
+          <li><a href="#videos" class="hover:text-caramel-light transition-colors">In Action (Videos)</a></li>
+          <li><a href="#waitlist" class="hover:text-caramel-light transition-colors">Future Menu &amp; Pre-Orders</a></li>
+        </ul>
+      </div>
+      // Portfolio Gallery Data (All real local .jpeg paths)
+      const PORTFOLIO_ITEMS = [
+        // Coffee & Drinks
+        {
+          id: "mocha",
+          title: "Mocha",
+          category: "Coffee & Drinks",
+          shortDesc: "Rich espresso blended with chocolate and topped with silky latte art.",
+          fullDesc: "Balanced 18g–20g espresso shot swirled with smooth dark chocolate and steamed milk microfoam for a velvety finish.",
+          image: "images/latte-images/mocha.jpeg",
+          bgClass: "from-[#492D20] via-[#351F15] to-[#24130D]",
+          darkCard: true,
+          iconType: "coffee",
+        },
+        {
+          id: "oreo-milkshake",
+          title: "Oreo Milkshake",
+          category: "Coffee & Drinks",
+          shortDesc: "Creamy blended milkshake loaded with crushed Oreo cookies.",
+          fullDesc: "Cold, thick, and indulgent — a café favorite blended smooth with cookies and finished with extra crumble on top.",
+          image: "images/latte-images/oreo-milkshake.jpeg",
+          bgClass: "from-[#5A392B] via-[#3D2318] to-[#2E1A12]",
+          darkCard: true,
+          iconType: "coffee",
+        },
+        {
+          id: "strawberry-ice-tea",
+          title: "Strawberry Iced Tea",
+          category: "Coffee & Drinks",
+          shortDesc: "Refreshing chilled iced tea infused with sweet strawberry notes.",
+          fullDesc: "Bright, crisp, and lightly sweetened — brewed fresh and poured over ice with a mint garnish for warm Nairobi afternoons.",
+          image: "images/latte-images/strawberry-ice-tea.jpeg",
+          bgClass: "from-[#6E3B2B] via-[#4A2C1A] to-[#3B2314]",
+          darkCard: true,
+          iconType: "coffee",
+        },
+        // Pastries & Cakes
+        {
+          id: "cinnamon-rolls",
+          title: "Warm Cinnamon Rolls",
+          category: "Pastries & Cakes",
+          shortDesc: "Pillow-soft enriched dough swirled with spiced brown sugar and glaze.",
+          fullDesc: "Hand-rolled from enriched brioche-style dough, generously layered with cinnamon-brown sugar butter, and baked until lightly golden.",
+          image: "images/pastry-and-baking-images/cinnamon-rolls.jpeg",
+          bgClass: "from-[#EDE3D5] via-[#E4D5C1] to-[#D8C2A6]",
+          iconType: "pastry",
+        },
+        {
+          id: "classic-iced-cake",
+          title: "Classic Iced Cake",
+          category: "Pastries & Cakes",
+          shortDesc: "Moist celebration sponge finished with smooth piped icing.",
+          fullDesc: "Decorated with balanced sweetness, clean borders, and thoughtful lettering tailored for birthdays and special milestones.",
+          image: "images/pastry-and-baking-images/classic-iced-cake.jpeg",
+          bgClass: "from-[#F2EAE0] via-[#E8DAC8] to-[#DBC6AB]",
+          iconType: "cake",
+        },
+        {
+          id: "marble-cake",
+          title: "Marble Cake",
+          category: "Pastries & Cakes",
+          shortDesc: "Soft swirled loaf combining rich flavor layers in every slice.",
+          fullDesc: "Tender crumb baked to an even rise with beautiful marbled swirls — ideal alongside a hot cup of espresso or cappuccino.",
+          image: "images/pastry-and-baking-images/marble-cake.jpeg",
+          bgClass: "from-[#EDE3D5] via-[#E4D5C1] to-[#D8C2A6]",
+          iconType: "cake",
+        },
+        {
+          id: "cake-pieces",
+          title: "Cake Pieces",
+          category: "Pastries & Cakes",
+          shortDesc: "Freshly sliced tray of colorful marbled cake squares.",
+          fullDesc: "Portioned cleanly for tea time, events, and tasting boxes so every bite delivers soft, balanced sponge.",
+          image: "images/pastry-and-baking-images/cake-pieces.jpeg",
+          bgClass: "from-[#F2EAE0] via-[#E8DAC8] to-[#DBC6AB]",
+          iconType: "cake",
+        },
+        {
+          id: "cookies",
+          title: "Freshly Baked Cookies",
+          category: "Pastries & Cakes",
+          shortDesc: "Golden-baked cookies with crisp edges and soft centers.",
+          fullDesc: "Small-batch tray baked evenly for a comforting crunch and warm aroma straight from the oven.",
+          image: "images/pastry-and-baking-images/cookies.jpeg",
+          bgClass: "from-[#EDE3D5] via-[#E4D5C1] to-[#D8C2A6]",
+          iconType: "pastry",
+        },
+        // Ann at Work
+        {
+          id: "ann-baking",
+          title: "Ann Baking",
+          category: "Ann at Work",
+          shortDesc: "Fresh tray of golden soft buns straight out of the oven.",
+          fullDesc: "Capturing the joy of baking — presenting a full batch of evenly baked, fluffy buns during pastry training.",
+          image: "images/Ann-images/Ann-baking.jpeg",
+          bgClass: "from-[#F2EAE0] via-[#E8DAC8] to-[#DBC6AB]",
+          iconType: "pastry",
+        },
+        {
+          id: "ann-brushing-buns",
+          title: "Ann Brushing Buns",
+          category: "Ann at Work",
+          shortDesc: "Finishing warm buns with a glossy glaze by hand.",
+          fullDesc: "Attention to detail at every step — brushing freshly baked buns so they come out soft, fragrant, and golden.",
+          image: "images/Ann-images/Ann-brushing-buns.jpeg",
+          bgClass: "from-[#EDE3D5] via-[#E4D5C1] to-[#D8C2A6]",
+          iconType: "pastry",
+        },
+        {
+          id: "ann-coffee-making",
+          title: "Ann Making Coffee",
+          category: "Ann at Work",
+          shortDesc: "Free-pouring silky microfoam into a freshly pulled espresso.",
+          fullDesc: "Focused precision behind the espresso bar, controlling pitcher angle and flow rate for clean latte art.",
+          image: "images/Ann-images/Ann-coffee-making.jpeg",
+          bgClass: "from-[#492D20] via-[#351F15] to-[#24130D]",
+          darkCard: true,
+          iconType: "coffee",
+        },
+        {
+          id: "ann-in-baking-gown",
+          title: "Ann in Baking Gown",
+          category: "Ann at Work",
+          shortDesc: "Ready in chef whites during pastry & baking training.",
+          fullDesc: "Formal pastry fundamentals trained at Beacon Institute — combining kitchen discipline with creative flair.",
+          image: "images/Ann-images/Ann-in-baking-gown.jpeg",
+          bgClass: "from-[#F2EAE0] via-[#E8DAC8] to-[#DBC6AB]",
+          iconType: "cake",
+        },
+        {
+          id: "ann-barista-bar",
+          title: "Ann at the Barista Bar",
+          category: "Ann at Work",
+          shortDesc: "All smiles behind the coffee bar preparing daily pours.",
+          fullDesc: "Hospitality meets craft — welcoming every guest with warmth, energy, and a well-crafted cup.",
+          image: "images/Ann-images/Ann-smiling-while-at-barista-bar-section.jpeg",
+          bgClass: "from-[#5A392B] via-[#3D2318] to-[#2E1A12]",
+          darkCard: true,
+          iconType: "coffee",
+        },
+      ];
+
+      function getIconSvg(type, isDark) {
+        const strokeColor = isDark ? "text-caramel-light" : "text-caramel";
+        if (type === "coffee") {
+          return `<svg class="w-8 h-8 ${strokeColor}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/></svg>`;
+        }
+        if (type === "cake") {
+          return `<svg class="w-8 h-8 ${strokeColor}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg>`;
+        }
+        return `<svg class="w-8 h-8 ${strokeColor}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 13.11l5.79-3.21c1.89-1.05 4.79 1.78 3.71 3.71l-3.22 5.81C8.8 23.16.79 15.23 4.6 13.11Z"/><path d="M10.5 9.5 14 4.2a2.5 2.5 0 0 1 3.9-.1c1.3 1.3 1.2 3.3-.2 4.5L13 13"/><path d="M14.5 13.5 19.8 17a2.5 2.5 0 0 1-.1 3.9c-1.3 1.3-3.3 1.2-4.5-.2L11 16"/></svg>`;
+      }
+
+      const galleryGrid = document.getElementById("gallery-grid");
+      const filterButtons = document.querySelectorAll(".filter-btn");
+
+      function renderGallery(activeFilter) {
+        const filtered =
+          activeFilter === "All"
+            ? PORTFOLIO_ITEMS
+            : PORTFOLIO_ITEMS.filter((item) => item.category === activeFilter);
+
+        galleryGrid.innerHTML = filtered
+          .map(
+            (item) => `
+          <article class="bg-white rounded-3xl overflow-hidden border border-espresso/10 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+            <div class="relative h-56 w-full bg-gradient-to-br ${item.bgClass} placeholder-pattern flex flex-col items-center justify-center p-4 text-center overflow-hidden">
+              <img
+                src="${item.image}"
+                alt="${item.title}"
+                loading="lazy"
+                class="absolute inset-0 w-full h-full object-cover"
+                onerror="this.style.display='none'"
+              />
+              <span class="relative z-10 absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-cream/95 text-espresso text-[11px] font-medium shadow-xs">${item.category}</span>
+              <div class="w-14 h-14 rounded-2xl ${item.darkCard ? "bg-cream/10 border-cream/20" : "bg-cream/85 border-caramel/30"} border flex items-center justify-center shadow-sm">
+                ${getIconSvg(item.iconType, item.darkCard)}
+              </div>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="font-serif font-bold text-xl text-caramel-dark leading-snug">${item.title}</h3>
+                  <p class="mt-1.5 text-sm text-espresso-soft leading-relaxed">${item.shortDesc}</p>
+                </div>
+                <button
+                  type="button"
+                  data-id="${item.id}"
+                  aria-label="View details for ${item.title}"
+                  class="detail-btn shrink-0 w-9 h-9 rounded-full bg-espresso text-cream flex items-center justify-center text-lg font-light hover:bg-caramel hover:text-espresso transition-colors shadow-sm"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </article>
+        `
+          )
+          .join("");
+
+        // Attach detail modal triggers
+        document.querySelectorAll(".detail-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const item = PORTFOLIO_ITEMS.find((i) => i.id === btn.dataset.id);
+            if (item) openModal(item);
+          });
+        });
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterButtons.forEach((b) => {
+            b.classList.remove("bg-espresso", "text-cream", "shadow-sm");
+            b.classList.add("bg-cream", "text-espresso", "border", "border-espresso/15");
+          });
+          btn.classList.remove("bg-cream", "text-espresso", "border", "border-espresso/15");
+          btn.classList.add("bg-espresso", "text-cream", "shadow-sm");
+          renderGallery(btn.dataset.filter);
+        });
+      });
+
+      // Modal Logic
+      const modal = document.getElementById("detail-modal");
+      const modalCloseBtn = document.getElementById("modal-close-btn");
+      const modalImageArea = document.getElementById("modal-image-area");
+      const modalCategory = document.getElementById("modal-category");
+      const modalTitle = document.getElementById("modal-title");
+      const modalDesc = document.getElementById("modal-description");
+      const modalPreorderLink = document.getElementById("modal-preorder-link");
+
+      function openModal(item) {
+        modalImageArea.className = `relative h-64 w-full bg-gradient-to-br ${item.bgClass} placeholder-pattern flex flex-col items-center justify-center p-6 text-center overflow-hidden`;
+        modalImageArea.innerHTML = `
+          <img
+            src="${item.image}"
+            alt="${item.title}"
+            class="absolute inset-0 w-full h-full object-cover"
+            onerror="this.style.display='none'"
+          />
+          <div class="w-16 h-16 rounded-2xl ${item.darkCard ? "bg-cream/10 border-cream/20" : "bg-cream/90 border-caramel/30"} border flex items-center justify-center shadow-sm">
+            ${getIconSvg(item.iconType, item.darkCard)}
+          </div>
+        `;
+        modalCategory.textContent = item.category;
+        modalTitle.textContent = item.title;
+        modalDesc.textContent = item.fullDesc;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeModal() {
+        modal.classList.remove("flex");
+        modal.classList.add("hidden");
+        document.body.style.overflow = "";
+      }
+
+      modalCloseBtn.addEventListener("click", closeModal);
+      modalPreorderLink.addEventListener("click", closeModal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      // Waitlist Form Handling (In-page confirmation, no backend required)
+      const waitlistForm = document.getElementById("waitlist-form");
+      const waitlistSuccess = document.getElementById("waitlist-success");
+      const waitlistSuccessText = document.getElementById("waitlist-success-text");
+
+      waitlistForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("wl-name").value.trim();
+        const interest = document.getElementById("wl-interest").value;
+
+        waitlistSuccessText.textContent = `Thanks, ${name}! We've noted your interest in ${interest} and will reach out as soon as orders open in Nairobi.`;
+        waitlistForm.classList.add("hidden");
+        waitlistSuccess.classList.remove("hidden");
+      });
+
+      // Initial Gallery Render
+      renderGallery("All");
+    })();
+  </script>
+</body>
+</html>
