@@ -742,17 +742,17 @@
         // Ann at Work
         {
           id: "ann-baking",
-          title: "Ann Baking",
+          title: "Baking",
           category: "Ann at Work",
           shortDesc: "Fresh tray of golden soft buns straight out of the oven.",
           fullDesc: "Capturing the joy of baking — presenting a full batch of evenly baked, fluffy buns during pastry training.",
-          image: "images/Ann-images/Ann-baking.jpeg",
+          image: "images/Ann-images/brushing.jpeg",
           bgClass: "from-[#F2EAE0] via-[#E8DAC8] to-[#DBC6AB]",
           iconType: "pastry",
         },
         {
           id: "ann-brushing-buns",
-          title: "Ann Brushing Buns",
+          title: "Brushing Buns",
           category: "Ann at Work",
           shortDesc: "Finishing warm buns with a glossy glaze by hand.",
           fullDesc: "Attention to detail at every step — brushing freshly baked buns so they come out soft, fragrant, and golden.",
@@ -762,7 +762,7 @@
         },
         {
           id: "ann-coffee-making",
-          title: "Ann Making Coffee",
+          title: "Making Coffee",
           category: "Ann at Work",
           shortDesc: "Free-pouring silky microfoam into a freshly pulled espresso.",
           fullDesc: "Focused precision behind the espresso bar, controlling pitcher angle and flow rate for clean latte art.",
@@ -773,7 +773,7 @@
         },
         {
           id: "ann-in-baking-gown",
-          title: "Ann in Baking Gown",
+          title: "In Baking Gown",
           category: "Ann at Work",
           shortDesc: "Ready in chef whites during pastry & baking training.",
           fullDesc: "Formal pastry fundamentals trained at Beacon Institute — combining kitchen discipline with creative flair.",
@@ -783,7 +783,7 @@
         },
         {
           id: "ann-barista-bar",
-          title: "Ann at the Barista Bar",
+          title: "At the Barista Bar",
           category: "Ann at Work",
           shortDesc: "All smiles behind the coffee bar preparing daily pours.",
           fullDesc: "Hospitality meets craft — welcoming every guest with warmth, energy, and a well-crafted cup.",
@@ -826,7 +826,7 @@
                 class="absolute inset-0 w-full h-full object-cover"
                 onerror="this.style.display='none'"
               />
-              <span class="relative z-10 absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-cream/95 text-espresso text-[11px] font-medium shadow-xs">${item.category}</span>
+              ${item.category !== "Ann at Work" ? `<span class="relative z-10 absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-cream/95 text-espresso text-[11px] font-medium shadow-xs">${item.category}</span>` : ""}
               <div class="w-14 h-14 rounded-2xl ${item.darkCard ? "bg-cream/10 border-cream/20" : "bg-cream/85 border-caramel/30"} border flex items-center justify-center shadow-sm">
                 ${getIconSvg(item.iconType, item.darkCard)}
               </div>
