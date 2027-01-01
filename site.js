@@ -20,6 +20,17 @@
   } catch (err) {
     console.warn("Could not load sections.html", err);
   }
+
+  // One shared Supabase client for content, gallery and the waitlist form.
+  let db = null;
+  function getDb() {
+    if (db) return db;
+    const cfg = window.SUPABASE_CONFIG || {};
+    if (!cfg.url || !cfg.anonKey || !window.supabase) return null;
+    db = window.supabase.createClient(cfg.url, cfg.anonKey);
+    return db;
+  }
+
   // Portfolio Gallery Data (defaults; saved gallery items in Supabase replace these)
   let PORTFOLIO_ITEMS = [
     // Coffee & Drinks
@@ -197,8 +208,9 @@
         <div class="relative h-56 w-full bg-gradient-to-br ${item.bgClass} placeholder-pattern flex flex-col items-center justify-center p-4 text-center overflow-hidden">
           <img
             src="${esc(item.image)}"
-            alt="${esc(item.title)}"
+            alt="${esc(item.alt || item.title)}"
             loading="lazy"
+            decoding="async"
             class="absolute inset-0 w-full h-full object-cover"
             onerror="this.style.display='none'"
           />
@@ -265,7 +277,7 @@
     modalImageArea.innerHTML = `
       <img
         src="${esc(item.image)}"
-        alt="${esc(item.title)}"
+        alt="${esc(item.alt || item.title)}"
         class="absolute inset-0 w-full h-full object-cover"
         onerror="this.style.display='none'"
       />
@@ -293,20 +305,69 @@
     if (e.target === modal) closeModal();
   });
 
-  // Waitlist Form Handling (In-page confirmation, no backend required)
+  // Waitlist Form Handling: saves each sign-up to Supabase.
   const waitlistForm = document.getElementById("waitlist-form");
   const waitlistSuccess = document.getElementById("waitlist-success");
   const waitlistSuccessText = document.getElementById("waitlist-success-text");
+  const waitlistError = document.getElementById("waitlist-error");
+  const waitlistSubmit = document.getElementById("waitlist-submit");
 
-  waitlistForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = document.getElementById("wl-name").value.trim();
-    const interest = document.getElementById("wl-interest").value;
-
+  function showWaitlistSuccess(name, interest) {
     waitlistSuccessText.textContent = `Thanks, ${name}! We've noted your interest in ${interest} and will reach out as soon as orders open in Nairobi.`;
     waitlistForm.classList.add("hidden");
     waitlistSuccess.classList.remove("hidden");
+  }
+
+  waitlistForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = document.getElementById("wl-name").value.trim();
+    const contact = document.getElementById("wl-contact").value.trim();
+    const interest = document.getElementById("wl-interest").value;
+    const trap = document.getElementById("wl-website").value;
+    waitlistError.classList.add("hidden");
+
+    // Hidden field filled in: treat as a bot and stop quietly.
+    if (trap) return;
+
+    if (!name || !contact) {
+      waitlistError.textContent = "Please add your name and your email or WhatsApp number.";
+      waitlistError.classList.remove("hidden");
+      return;
+    }
+
+    const client = getDb();
+    if (!client) {
+      showWaitlistSuccess(name, interest);
+      return;
+    }
+
+    waitlistSubmit.disabled = true;
+    try {
+      const { error } = await client.from("waitlist_signups").insert({ name, contact, interest });
+      if (error) throw error;
+      showWaitlistSuccess(name, interest);
+    } catch (err) {
+      console.warn("Could not save waitlist sign-up:", err);
+      waitlistError.textContent = "Could not send your details. Please try again in a moment.";
+      waitlistError.classList.remove("hidden");
+    }
+    waitlistSubmit.disabled = false;
   });
+
+  // Floating WhatsApp button, shown only when Ann sets a number in the editor.
+  function addWhatsappButton(number) {
+    const digits = String(number || "").replace(/[^0-9]/g, "");
+    if (digits.length < 9 || document.getElementById("whatsapp-float")) return;
+    const a = document.createElement("a");
+    a.id = "whatsapp-float";
+    a.href = "https://wa.me/" + digits + "?text=" + encodeURIComponent("Hello Ann, I would like to ask about The Barista's Oven.");
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.setAttribute("aria-label", "Chat on WhatsApp");
+    a.className = "fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#25D366] text-white px-4 py-3 text-sm font-semibold shadow-lg hover:brightness-95 transition";
+    a.innerHTML = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.83 14.09c-.25.7-1.45 1.34-2 1.4-.55.06-1.07.26-3.61-.75-3.07-1.21-5.03-4.35-5.18-4.55-.15-.2-1.24-1.65-1.24-3.15s.79-2.24 1.07-2.54c.28-.3.61-.38.81-.38.2 0 .4 0 .58.01.19.01.44-.07.68.52.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.32-.3.5-.15.18-.31.4-.44.53-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.14 1.01 2.1 1.33 2.4 1.48.3.15.47.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.68-.15.28.1 1.75.83 2.05.98.3.15.5.22.58.35.07.13.07.75-.18 1.45z"/></svg><span>WhatsApp Ann</span>`;
+    document.body.appendChild(a);
+  }
 
   // ---- Editable content saved in Supabase ----
   function itemFromRow(row) {
@@ -327,11 +388,10 @@
   }
 
   async function loadEditableContent() {
-    const cfg = window.SUPABASE_CONFIG || {};
-    if (!cfg.url || !cfg.anonKey || !window.supabase) return;
-    const db = window.supabase.createClient(cfg.url, cfg.anonKey);
+    const client = getDb();
+    if (!client) return;
     try {
-      const { data: rows, error } = await db.from("site_content").select("key,value");
+      const { data: rows, error } = await client.from("site_content").select("key,value");
       if (error) throw error;
       const content = {};
       (rows || []).forEach((row) => {
@@ -349,9 +409,23 @@
           img.src = value;
           img.style.display = "";
         }
+        const alt = content["alt:" + img.dataset.image];
+        if (typeof alt === "string" && alt) img.alt = alt;
       });
 
-      const { data: items, error: itemsError } = await db
+      document.querySelectorAll("[data-video]").forEach((video) => {
+        const value = content["video:" + video.dataset.video];
+        if (typeof value === "string" && value) {
+          if (video.getAttribute("src") !== value) {
+            video.src = value;
+            video.load();
+          }
+        }
+      });
+
+      addWhatsappButton(content["contact.whatsapp"]);
+
+      const { data: items, error: itemsError } = await client
         .from("portfolio_items")
         .select("*")
         .order("sort_order", { ascending: true });
