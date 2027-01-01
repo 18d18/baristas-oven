@@ -43,7 +43,7 @@
       })
       .join("");
 
-    container.querySelectorAll("[data-slot]").forEach((card) => {
+    container.querySelectorAll(":scope > [data-slot]").forEach((card) => {
       const slotKey = card.dataset.slot;
       const slot = state.imageSlots.find((s) => s.key === slotKey);
       const status = card.querySelector(".slot-status");
