@@ -17,13 +17,13 @@ Ann can change the page text, replace photos, and add or remove gallery items fr
 
 ## Setup (once)
 
-This site is already connected to the Supabase project `lvefffhjbdihpcfhiyav` (the same project Biashara Bazaar uses). The tables, storage bucket, security rules and gallery seed are already applied. `supabase-config.js` already holds the project URL and anon public key.
+This site has its own Supabase project: `baristas-oven` (`jkspstlxuigujazbtaay`), separate from Biashara Bazaar. The tables, storage bucket, security rules and gallery seed are already applied. `supabase-config.js` already holds the project URL and anon public key.
 
-**What is left:**
+**What is already done:**
 
-1. **Create Ann's account.** In the Supabase dashboard open **Authentication -> Users -> Add user**, enter her email and a password, and turn on **Auto Confirm User** (so she can sign in immediately).
-2. **Turn off public sign-up.** In **Authentication -> Sign In / Providers -> Email**, turn off **Allow new users to sign up**. This makes sure only accounts you create can sign in and edit.
-3. **Publish the site** (for example GitHub Pages, Netlify or Vercel) as a normal static site. Open `/admin.html` to edit.
+1. **Ann's account** (`ann.ndegwa214@gmail.com`) is created and confirmed.
+2. **Public sign-up is off.** In **Authentication -> Sign In / Providers**, **Allow new users to sign up** is OFF and **Allow anonymous sign-ins** is OFF. The Email provider stays ON.
+3. **The site is published** on Cloudflare Pages. Open `/admin.html` to edit.
 
 If you ever need to set this up in a new Supabase project, run `supabase/migrations/20270101000000_site_editor.sql` in the **SQL Editor** and paste the new project URL and anon public key into `supabase-config.js`. The SQL creates `site_content`, `portfolio_items`, the `site-images` bucket, the security rules and the gallery seed.
 
