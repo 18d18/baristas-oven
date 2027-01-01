@@ -1,0 +1,28 @@
+/* Smooth custom transitions for drawer and modal */
+.drawer-enter {
+  transform: translateX(0%);
+}
+.drawer-exit {
+  transform: translateX(100%);
+}
+/* Subtle texture background for warm photo fallbacks */
+.placeholder-pattern {
+  background-image: radial-gradient(rgba(197, 139, 85, 0.16) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+img {
+  object-fit: cover;
+  object-position: center 40%;
+  transform: scale(1.04);
+}
+/* Custom scrollbar for a polished feel */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #FAF6F0;
+}
+::-webkit-scrollbar-thumb {
+  background: #C58B55;
+  border-radius: 9999px;
+}

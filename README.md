@@ -7,6 +7,8 @@ Ann can change the page text, replace photos, and add or remove gallery items fr
 ## Files
 
 - `index.html` — the public site. It loads saved text, photos and gallery items from Supabase.
+- `site.js` — the page script: gallery, popup, waitlist and Supabase loading.
+- `site.css` — small custom styles used by the page.
 - `admin.html` — the editor. Ann signs in here with her email and password.
 - `supabase-config.js` — the Supabase project URL and anon public key.
 - `supabase/migrations/20270101000000_site_editor.sql` — database tables, security rules, storage bucket and the gallery seed.
