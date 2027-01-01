@@ -1,4 +1,25 @@
 (async () => {
+  // Load the lower page sections (waitlist, footer, popup) into the page
+  try {
+    const sectionsRes = await fetch("sections.html", { cache: "no-store" });
+    if (sectionsRes.ok) {
+      const tpl = document.createElement("template");
+      tpl.innerHTML = await sectionsRes.text();
+      const mainEl = document.querySelector("main");
+      const after = [];
+      [...tpl.content.children].forEach((node) => {
+        if (node.tagName === "SECTION" && mainEl) mainEl.appendChild(node);
+        else after.push(node);
+      });
+      const anchor = document.querySelector('script[src="site.js"]');
+      after.forEach((node) => {
+        if (anchor) anchor.parentNode.insertBefore(node, anchor);
+        else document.body.appendChild(node);
+      });
+    }
+  } catch (err) {
+    console.warn("Could not load sections.html", err);
+  }
   // Portfolio Gallery Data (defaults; saved gallery items in Supabase replace these)
   let PORTFOLIO_ITEMS = [
     // Coffee & Drinks
