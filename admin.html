@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Site Editor — The Barista's Oven</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: "#FAF6F0",
+            sand: "#F2EAE0",
+            espresso: "#3B2314",
+            "espresso-mid": "#4A2C1A",
+            "espresso-soft": "#633D26",
+            caramel: "#C58B55",
+            "caramel-light": "#E5C3A3",
+            "caramel-dark": "#A87042",
+          },
+          fontFamily: {
+            serif: ["'Playfair Display'", "Georgia", "serif"],
+            sans: ["'Inter'", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-cream text-espresso font-sans antialiased min-h-screen">
+  <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-espresso/10">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-espresso text-cream flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+            <line x1="6" x2="6" y1="2" y2="4" />
+            <line x1="10" x2="10" y1="2" y2="4" />
+            <line x1="14" x2="14" y1="2" y2="4" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <p class="font-serif font-bold text-base text-espresso">Site Editor</p>
+          <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-caramel">The Barista's Oven</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="index.html" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-full bg-sand hover:bg-sand/70 transition-colors">View site</a>
+        <span id="user-email" class="hidden sm:inline text-xs text-espresso-soft"></span>
+        <button id="sign-out-btn" type="button" class="hidden text-xs font-medium px-3 py-2 rounded-full bg-espresso text-cream hover:bg-espresso-mid transition-colors">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-4xl px-4 sm:px-6 py-8 sm:py-10">
+    <!-- Config missing -->
+    <section id="setup-view" class="hidden bg-white border border-espresso/10 rounded-3xl p-6 sm:p-8 shadow-sm">
+      <h1 class="font-serif font-bold text-2xl">Connect Supabase first</h1>
+      <p class="mt-3 text-sm text-espresso-soft leading-relaxed">
+        Open <code class="px-1.5 py-0.5 rounded bg-sand text-espresso">supabase-config.js</code> and paste your project URL and anon public key. Then refresh this page. The setup steps are in <code class="px-1.5 py-0.5 rounded bg-sand text-espresso">README.md</code>.
+      </p>
+    </section>
+
+    <!-- Login -->
+    <section id="login-view" class="hidden max-w-md mx-auto">
+      <div class="bg-white border border-espresso/10 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-caramel mb-2">Admin</p>
+        <h1 class="font-serif font-bold text-2xl text-espresso">Sign in to edit the site</h1>
+        <p class="mt-2 text-sm text-espresso-soft">Use the email and password for Ann's account.</p>
+        <form id="login-form" class="mt-6 space-y-4" novalidate>
+          <div>
+            <label for="login-email" class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid mb-1.5">Email</label>
+            <input id="login-email" type="email" autocomplete="username" required
+              class="w-full px-4 py-3 rounded-xl bg-white border border-espresso/15 text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-caramel/60 focus:border-caramel" />
+          </div>
+          <div>
+            <label for="login-password" class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid mb-1.5">Password</label>
+            <input id="login-password" type="password" autocomplete="current-password" required
+              class="w-full px-4 py-3 rounded-xl bg-white border border-espresso/15 text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-caramel/60 focus:border-caramel" />
+          </div>
+          <p id="login-error" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3"></p>
+          <button id="login-btn" type="submit"
+            class="w-full inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-espresso text-cream font-medium text-sm shadow-md hover:bg-espresso-mid active:scale-[0.99] transition-all disabled:opacity-60">
+            Sign in
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Editor -->
+    <section id="editor-view" class="hidden">
+      <div class="flex flex-wrap items-center gap-2 mb-6" role="tablist" aria-label="Editor sections">
+        <button type="button" data-tab="text" class="tab-btn px-4 py-2 rounded-full text-sm font-medium bg-espresso text-cream shadow-sm">Text</button>
+        <button type="button" data-tab="photos" class="tab-btn px-4 py-2 rounded-full text-sm font-medium bg-white text-espresso border border-espresso/15 hover:border-caramel">Page photos</button>
+        <button type="button" data-tab="gallery" class="tab-btn px-4 py-2 rounded-full text-sm font-medium bg-white text-espresso border border-espresso/15 hover:border-caramel">Gallery</button>
+      </div>
+
+      <!-- Text tab -->
+      <div id="tab-text">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h1 class="font-serif font-bold text-2xl text-espresso">Page text</h1>
+            <p class="mt-1 text-sm text-espresso-soft">Change any text, then press Save. The site updates right away.</p>
+          </div>
+          <button id="save-text-btn" type="button" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-espresso text-cream font-medium text-sm shadow-md hover:bg-espresso-mid transition-all disabled:opacity-60">Save text changes</button>
+        </div>
+        <div id="text-form" class="space-y-6"></div>
+        <div class="mt-6 flex justify-end">
+          <button id="save-text-btn-2" type="button" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-espresso text-cream font-medium text-sm shadow-md hover:bg-espresso-mid transition-all disabled:opacity-60">Save text changes</button>
+        </div>
+      </div>
+
+      <!-- Photos tab -->
+      <div id="tab-photos" class="hidden">
+        <h1 class="font-serif font-bold text-2xl text-espresso">Page photos</h1>
+        <p class="mt-1 text-sm text-espresso-soft">Replace the photos in the top banner, skills section and Meet Ann strip. To add or remove gallery photos, open the Gallery tab.</p>
+        <div id="photo-form" class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-5"></div>
+      </div>
+
+      <!-- Gallery tab -->
+      <div id="tab-gallery" class="hidden">
+        <h1 class="font-serif font-bold text-2xl text-espresso">Gallery</h1>
+        <p class="mt-1 text-sm text-espresso-soft">Add new photos, change details, reorder, or remove items from the gallery.</p>
+
+        <div class="mt-6 bg-white border border-espresso/10 rounded-3xl p-5 sm:p-6 shadow-sm">
+          <h2 class="font-serif font-bold text-xl text-espresso">Add a new gallery item</h2>
+          <form id="add-item-form" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4" novalidate>
+            <div>
+              <label for="new-title" class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid mb-1.5">Title</label>
+              <input id="new-title" type="text" required class="w-full px-4 py-3 rounded-xl bg-white border border-espresso/15 text-sm focus:outline-none focus:ring-2 focus:ring-caramel/60 focus:border-caramel" />
+            </div>
+            <div>
+              <label for="new-category" class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid mb-1.5">Category</label>
+              <select id="new-category" class="w-full px-4 py-3 rounded-xl bg-white border border-espresso/15 text-sm focus:outline-none focus:ring-2 focus:ring-caramel/60 focus:border-caramel">
+                <option value="Coffee & Drinks">Coffee &amp; Drinks</option>
+                <option value="Pastries & Cakes">Pastries &amp; Cakes</option>
+                <option value="Ann at Work">Ann at Work</option>
+              </select>
+            </div>
+            <div>
+              <label for="new-short" class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid mb-1.5">Short text (on the card)</label>
+              <textarea id="new-short" rows="2" class="w-full px-4 py-3 rounded-xl bg-white border border-espresso/15 text-sm focus:outline-none focus:ring-2 focus:ring-caramel/60 focus:border-caramel"></textarea>
+            </div>
+            <div>
+              <label for="new-full" class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid mb-1.5">Full text (opens on "+")</label>
+              <textarea id="new-full" rows="2" class="w-full px-4 py-3 rounded-xl bg-white border border-espresso/15 text-sm focus:outline-none focus:ring-2 focus:ring-caramel/60 focus:border-caramel"></textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="new-photo" class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid mb-1.5">Photo</label>
+              <input id="new-photo" type="file" accept="image/*" class="block w-full text-sm text-espresso-soft file:mr-3 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-sand file:text-espresso file:text-sm file:font-medium hover:file:bg-sand/70" />
+            </div>
+            <div class="sm:col-span-2">
+              <button id="add-item-btn" type="submit" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-espresso text-cream font-medium text-sm shadow-md hover:bg-espresso-mid transition-all disabled:opacity-60">Add gallery item</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="gallery-list" class="mt-6 space-y-5"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-full text-sm font-medium shadow-lg"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    (() => {
+      const cfg = window.SUPABASE_CONFIG || {};
+      const BUCKET = "site-images";
+      const CATEGORIES = ["Coffee & Drinks", "Pastries & Cakes", "Ann at Work"];
+      const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+
+      const setupView = document.getElementById("setup-view");
+      const loginView = document.getElementById("login-view");
+      const editorView = document.getElementById("editor-view");
+
+      let db = null;
+      let session = null;
+      let loadedEditor = false;
+      let content = {};
+      let textFields = [];
+      let imageSlots = [];
+      let galleryItems = [];
+
+      function esc(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      let toastTimer = null;
+      function toast(message, kind) {
+        const el = document.getElementById("toast");
+        el.textContent = message;
+        el.className =
+          "fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full text-sm font-medium shadow-lg " +
+          (kind === "error" ? "bg-red-700 text-white" : "bg-espresso text-cream");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+      }
+
+      function show(view) {
+        [setupView, loginView, editorView].forEach((v) => v.classList.add("hidden"));
+        view.classList.remove("hidden");
+        const signedIn = view === editorView;
+        document.getElementById("sign-out-btn").classList.toggle("hidden", !signedIn);
+        document.getElementById("user-email").classList.toggle("hidden", !signedIn);
+      }
+
+      function newId() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        return "item-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+      }
+
+      // ---------- Storage helpers ----------
+      function isOwnStorageUrl(url) {
+        return typeof url === "string" && url.includes("/storage/v1/object/public/" + BUCKET + "/");
+      }
+      function ownStoragePath(url) {
+        return decodeURIComponent(url.split("/storage/v1/object/public/" + BUCKET + "/")[1] || "");
+      }
+      async function removeOwnImage(url) {
+        if (!isOwnStorageUrl(url)) return;
+        const path = ownStoragePath(url);
+        if (!path) return;
+        try {
+          await db.storage.from(BUCKET).remove([path]);
+        } catch (err) {
+          console.warn("Could not remove old image:", err);
+        }
+      }
+      async function uploadImage(file, prefix) {
+        if (!file) throw new Error("No file selected.");
+        if (!file.type || !file.type.startsWith("image/")) throw new Error("Please choose an image file.");
+        if (file.size > MAX_UPLOAD_BYTES) throw new Error("That image is over 8 MB. Please choose a smaller one.");
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+        const path = prefix + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+        const { error } = await db.storage.from(BUCKET).upload(path, file, { cacheControl: "3600", upsert: false });
+        if (error) throw error;
+        return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+      }
+
+      // ---------- Auth ----------
+      async function init() {
+        if (!cfg.url || !cfg.anonKey || !window.supabase) {
+          show(setupView);
+          return;
+        }
+        db = window.supabase.createClient(cfg.url, cfg.anonKey);
+        const { data } = await db.auth.getSession();
+        session = data.session || null;
+        db.auth.onAuthStateChange((event, s) => {
+          session = s || null;
+          if (event === "SIGNED_OUT") {
+            loadedEditor = false;
+            show(loginView);
+          }
+          if (event === "SIGNED_IN" && !loadedEditor) enterEditor();
+        });
+        if (session) enterEditor();
+        else show(loginView);
+      }
+
+      document.getElementById("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+        const errorEl = document.getElementById("login-error");
+        const btn = document.getElementById("login-btn");
+        errorEl.classList.add("hidden");
+        if (!email || !password) {
+          errorEl.textContent = "Enter your email and password.";
+          errorEl.classList.remove("hidden");
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "Signing in...";
+        const { error } = await db.auth.signInWithPassword({ email, password });
+        btn.disabled = false;
+        btn.textContent = "Sign in";
+        if (error) {
+          errorEl.textContent = "Could not sign in. Check the email and password.";
+          errorEl.classList.remove("hidden");
+          return;
+        }
+        enterEditor();
+      });
+
+      document.getElementById("sign-out-btn").addEventListener("click", async () => {
+        await db.auth.signOut();
+        loadedEditor = false;
+        show(loginView);
+      });
+
+      // ---------- Tabs ----------
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const tabPanels = { text: document.getElementById("tab-text"), photos: document.getElementById("tab-photos"), gallery: document.getElementById("tab-gallery") };
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tabButtons.forEach((b) => {
+            b.classList.remove("bg-espresso", "text-cream", "shadow-sm");
+            b.classList.add("bg-white", "text-espresso", "border", "border-espresso/15");
+          });
+          btn.classList.add("bg-espresso", "text-cream", "shadow-sm");
+          btn.classList.remove("bg-white", "text-espresso", "border", "border-espresso/15");
+          Object.entries(tabPanels).forEach(([name, panel]) => panel.classList.toggle("hidden", name !== btn.dataset.tab));
+        });
+      });
+
+      // ---------- Load data ----------
+      async function enterEditor() {
+        if (loadedEditor) return;
+        loadedEditor = true;
+        show(editorView);
+        document.getElementById("user-email").textContent = session?.user?.email || "";
+        try {
+          const [{ data: rows, error }, res] = await Promise.all([
+            db.from("site_content").select("key,value"),
+            fetch("index.html", { cache: "no-store" }),
+          ]);
+          if (error) throw error;
+          content = {};
+          (rows || []).forEach((row) => { content[row.key] = row.value; });
+
+          if (!res.ok) throw new Error("Could not read index.html");
+          const html = await res.text();
+          const doc = new DOMParser().parseFromString(html, "text/html");
+
+          textFields = [...doc.querySelectorAll("[data-edit]")].map((el) => ({
+            key: el.dataset.edit,
+            label: el.dataset.editLabel || el.dataset.edit,
+            group: el.dataset.editGroup || "Page text",
+            fallback: el.textContent.trim(),
+          }));
+          imageSlots = [...doc.querySelectorAll("[data-image]")].map((el) => ({
+            key: el.dataset.image,
+            label: el.dataset.imageLabel || el.dataset.image,
+            group: el.dataset.imageGroup || "Page photos",
+            fallback: new URL(el.getAttribute("src") || "", location.href).href,
+          }));
+
+          renderTextForm();
+          renderPhotoForm();
+          await loadGallery();
+        } catch (err) {
+          console.error(err);
+          toast("Could not load the editor: " + (err.message || err), "error");
+        }
+      }
+
+      // ---------- Text tab ----------
+      function renderTextForm() {
+        const groups = new Map();
+        textFields.forEach((field) => {
+          if (!groups.has(field.group)) groups.set(field.group, []);
+          groups.get(field.group).push(field);
+        });
+        const form = document.getElementById("text-form");
+        form.innerHTML = [...groups.entries()]
+          .map(([group, fields]) => `
+            <div class="bg-white border border-espresso/10 rounded-3xl p-5 sm:p-6 shadow-sm">
+              <h2 class="font-serif font-bold text-xl text-espresso mb-4">${esc(group)}</h2>
+              <div class="space-y-4">
+                ${fields.map((field) => {
+                  const value = typeof content[field.key] === "string" ? content[field.key] : field.fallback;
+                  const rows = value.length > 140 ? 4 : value.length > 70 ? 2 : 1;
+                  return `
+                    <div>
+                      <label for="text-${esc(field.key)}" class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid mb-1.5">${esc(field.label)}</label>
+                      <textarea id="text-${esc(field.key)}" data-key="${esc(field.key)}" rows="${rows}"
+                        class="text-input w-full px-4 py-3 rounded-xl bg-white border border-espresso/15 text-sm text-espresso leading-relaxed focus:outline-none focus:ring-2 focus:ring-caramel/60 focus:border-caramel">${esc(value)}</textarea>
+                    </div>`;
+                }).join("")}
+              </div>
+            </div>`)
+          .join("");
+
+        form.querySelectorAll("textarea").forEach((ta) => {
+          ta.addEventListener("input", () => {
+            ta.style.height = "auto";
+            ta.style.height = ta.scrollHeight + "px";
+          });
+        });
+      }
+
+      async function saveText() {
+        const inputs = [...document.querySelectorAll(".text-input")];
+        const now = new Date().toISOString();
+        const rows = inputs.map((input) => ({ key: input.dataset.key, value: input.value, updated_at: now }));
+        if (!rows.length) return;
+        const buttons = [document.getElementById("save-text-btn"), document.getElementById("save-text-btn-2")];
+        buttons.forEach((b) => { b.disabled = true; b.textContent = "Saving..."; });
+        const { error } = await db.from("site_content").upsert(rows, { onConflict: "key" });
+        buttons.forEach((b) => { b.disabled = false; b.textContent = "Save text changes"; });
+        if (error) {
+          toast("Save failed: " + error.message, "error");
+          return;
+        }
+        rows.forEach((row) => { content[row.key] = row.value; });
+        toast("Text saved. Refresh the site to see it.");
+      }
+      document.getElementById("save-text-btn").addEventListener("click", saveText);
+      document.getElementById("save-text-btn-2").addEventListener("click", saveText);
+
+      // ---------- Page photos tab ----------
+      function renderPhotoForm() {
+        const container = document.getElementById("photo-form");
+        container.innerHTML = imageSlots
+          .map((slot) => {
+            const current = content["image:" + slot.key];
+            const preview = current || slot.fallback;
+            return `
+              <div class="bg-white border border-espresso/10 rounded-3xl overflow-hidden shadow-sm" data-slot="${esc(slot.key)}">
+                <div class="aspect-[4/3] bg-sand overflow-hidden">
+                  <img src="${esc(preview)}" alt="${esc(slot.label)}" class="w-full h-full object-cover" />
+                </div>
+                <div class="p-4">
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid">${esc(slot.group)}</p>
+                  <p class="font-serif font-bold text-lg text-espresso">${esc(slot.label)}</p>
+                  <div class="mt-3 flex flex-wrap items-center gap-2">
+                    <label class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-espresso text-cream text-xs font-medium cursor-pointer hover:bg-espresso-mid transition-colors">
+                      Replace photo
+                      <input type="file" accept="image/*" class="slot-file hidden" data-slot="${esc(slot.key)}" />
+                    </label>
+                    <button type="button" class="slot-reset px-4 py-2.5 rounded-xl bg-sand text-espresso text-xs font-medium hover:bg-sand/70 transition-colors ${current ? "" : "hidden"}" data-slot="${esc(slot.key)}">Use original photo</button>
+                  </div>
+                  <p class="slot-status mt-2 text-xs text-espresso-soft"></p>
+                </div>
+              </div>`;
+          })
+          .join("");
+
+        container.querySelectorAll(".slot-file").forEach((input) => {
+          input.addEventListener("change", async () => {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const slotKey = input.dataset.slot;
+            const card = container.querySelector(`[data-slot="${slotKey}"]`);
+            const status = card ? card.querySelector(".slot-status") : null;
+            if (status) status.textContent = "Uploading...";
+            try {
+              const oldUrl = content["image:" + slotKey];
+              const url = await uploadImage(file, "slots");
+              const { error } = await db.from("site_content").upsert(
+                { key: "image:" + slotKey, value: url, updated_at: new Date().toISOString() },
+                { onConflict: "key" }
+              );
+              if (error) throw error;
+              content["image:" + slotKey] = url;
+              if (oldUrl && oldUrl !== url) await removeOwnImage(oldUrl);
+              renderPhotoForm();
+              toast("Photo replaced. Refresh the site to see it.");
+            } catch (err) {
+              if (status) status.textContent = "Failed: " + (err.message || err);
+              toast("Upload failed: " + (err.message || err), "error");
+            }
+            input.value = "";
+          });
+        });
+
+        container.querySelectorAll(".slot-reset").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const slotKey = btn.dataset.slot;
+            btn.disabled = true;
+            const oldUrl = content["image:" + slotKey];
+            const { error } = await db.from("site_content").delete().eq("key", "image:" + slotKey);
+            if (error) {
+              btn.disabled = false;
+              toast("Could not reset photo: " + error.message, "error");
+              return;
+            }
+            delete content["image:" + slotKey];
+            await removeOwnImage(oldUrl);
+            renderPhotoForm();
+            toast("Original photo restored. Refresh the site to see it.");
+          });
+        });
+      }
+
+      // ---------- Gallery tab ----------
+      function styleFor(category) {
+        if (category === "Coffee & Drinks") return { dark_card: true, icon_type: "coffee" };
+        if (category === "Pastries & Cakes") return { dark_card: false, icon_type: "cake" };
+        return { dark_card: false, icon_type: "pastry" };
+      }
+
+      async function loadGallery() {
+        const { data, error } = await db.from("portfolio_items").select("*").order("sort_order", { ascending: true });
+        if (error) {
+          toast("Could not load gallery: " + error.message, "error");
+          galleryItems = [];
+        } else {
+          galleryItems = data || [];
+        }
+        renderGalleryList();
+      }
+
+      function renderGalleryList() {
+        const list = document.getElementById("gallery-list");
+        if (!galleryItems.length) {
+          list.innerHTML = `<p class="text-sm text-espresso-soft bg-white border border-espresso/10 rounded-3xl p-6 text-center">The gallery is empty. Add an item above.</p>`;
+          return;
+        }
+        list.innerHTML = galleryItems
+          .map((item, index) => `
+            <div class="gallery-card bg-white border border-espresso/10 rounded-3xl overflow-hidden shadow-sm" data-id="${esc(item.id)}">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-0">
+                <div class="bg-sand min-h-44 sm:min-h-full overflow-hidden">
+                  ${item.image_url
+                    ? `<img src="${esc(item.image_url)}" alt="${esc(item.title)}" class="w-full h-full object-cover" />`
+                    : `<div class="w-full h-full min-h-44 flex items-center justify-center text-xs text-espresso-soft">No photo</div>`}
+                </div>
+                <div class="sm:col-span-2 p-5 space-y-3">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid">Item ${index + 1} of ${galleryItems.length}</p>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" class="g-up px-3 py-1.5 rounded-lg bg-sand text-xs font-medium hover:bg-sand/70 disabled:opacity-40" data-id="${esc(item.id)}" ${index === 0 ? "disabled" : ""}>Move up</button>
+                      <button type="button" class="g-down px-3 py-1.5 rounded-lg bg-sand text-xs font-medium hover:bg-sand/70 disabled:opacity-40" data-id="${esc(item.id)}" ${index === galleryItems.length - 1 ? "disabled" : ""}>Move down</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid mb-1.5">Title</label>
+                      <input type="text" class="g-title w-full px-4 py-2.5 rounded-xl bg-white border border-espresso/15 text-sm focus:outline-none focus:ring-2 focus:ring-caramel/60 focus:border-caramel" value="${esc(item.title)}" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid mb-1.5">Category</label>
+                      <select class="g-category w-full px-4 py-2.5 rounded-xl bg-white border border-espresso/15 text-sm focus:outline-none focus:ring-2 focus:ring-caramel/60 focus:border-caramel">
+                        ${CATEGORIES.map((c) => `<option value="${esc(c)}" ${item.category === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid mb-1.5">Short text (on the card)</label>
+                    <textarea class="g-short w-full px-4 py-2.5 rounded-xl bg-white border border-espresso/15 text-sm focus:outline-none focus:ring-2 focus:ring-caramel/60 focus:border-caramel" rows="2">${esc(item.short_desc)}</textarea>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-espresso-mid mb-1.5">Full text (opens on "+")</label>
+                    <textarea class="g-full w-full px-4 py-2.5 rounded-xl bg-white border border-espresso/15 text-sm focus:outline-none focus:ring-2 focus:ring-caramel/60 focus:border-caramel" rows="2">${esc(item.full_desc)}</textarea>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <label class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-sand text-espresso text-xs font-medium cursor-pointer hover:bg-sand/70 transition-colors">
+                      Change photo
+                      <input type="file" accept="image/*" class="g-file hidden" />
+                    </label>
+                    <button type="button" class="g-save px-4 py-2.5 rounded-xl bg-espresso text-cream text-xs font-medium hover:bg-espresso-mid transition-colors disabled:opacity-60">Save item</button>
+                    <button type="button" class="g-delete px-4 py-2.5 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-medium hover:bg-red-100 transition-colors">Remove</button>
+                    <span class="g-status text-xs text-espresso-soft"></span>
+                  </div>
+                </div>
+              </div>
+            </div>`)
+          .join("");
+
+        list.querySelectorAll(".gallery-card").forEach((card) => {
+          const id = card.dataset.id;
+          const status = card.querySelector(".g-status");
+
+          card.querySelector(".g-file").addEventListener("change", async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            status.textContent = "Uploading photo...";
+            try {
+              const url = await uploadImage(file, "gallery");
+              const item = galleryItems.find((i) => i.id === id);
+              if (item) item.image_url = url;
+              card.querySelector("img").src = url;
+              status.textContent = "Photo uploaded. Press Save item to keep the other changes.";
+              toast("Photo uploaded.");
+            } catch (err) {
+              status.textContent = "";
+              toast("Upload failed: " + (err.message || err), "error");
+            }
+            e.target.value = "";
+          });
+
+          card.querySelector(".g-save").addEventListener("click", async () => {
+            const item = galleryItems.find((i) => i.id === id);
+            if (!item) return;
+            const title = card.querySelector(".g-title").value.trim();
+            if (!title) {
+              toast("A gallery item needs a title.", "error");
+              return;
+            }
+            const category = card.querySelector(".g-category").value;
+            const style = styleFor(category);
+            const payload = {
+              title,
+              category,
+              short_desc: card.querySelector(".g-short").value.trim(),
+              full_desc: card.querySelector(".g-full").value.trim(),
+              image_url: item.image_url || "",
+              dark_card: style.dark_card,
+              icon_type: style.icon_type,
+            };
+            const btn = card.querySelector(".g-save");
+            btn.disabled = true;
+            btn.textContent = "Saving...";
+            const { error } = await db.from("portfolio_items").update(payload).eq("id", id);
+            btn.disabled = false;
+            btn.textContent = "Save item";
+            if (error) {
+              status.textContent = "";
+              toast("Save failed: " + error.message, "error");
+              return;
+            }
+            Object.assign(item, payload);
+            status.textContent = "Saved.";
+            toast("Gallery item saved.");
+          });
+
+          card.querySelector(".g-delete").addEventListener("click", async () => {
+            const item = galleryItems.find((i) => i.id === id);
+            if (!item) return;
+            if (!confirm(`Remove "${item.title}" from the gallery?`)) return;
+            const { error } = await db.from("portfolio_items").delete().eq("id", id);
+            if (error) {
+              toast("Remove failed: " + error.message, "error");
+              return;
+            }
+            await removeOwnImage(item.image_url);
+            galleryItems = galleryItems.filter((i) => i.id !== id);
+            await persistOrder();
+            renderGalleryList();
+            toast("Item removed.");
+          });
+
+          card.querySelector(".g-up").addEventListener("click", () => moveItem(id, -1));
+          card.querySelector(".g-down").addEventListener("click", () => moveItem(id, 1));
+        });
+      }
+
+      async function persistOrder() {
+        const updates = galleryItems.map((item, index) =>
+          db.from("portfolio_items").update({ sort_order: index }).eq("id", item.id)
+        );
+        const results = await Promise.all(updates);
+        const failed = results.find((r) => r.error);
+        if (failed) toast("Could not save order: " + failed.error.message, "error");
+      }
+
+      async function moveItem(id, direction) {
+        const index = galleryItems.findIndex((i) => i.id === id);
+        const target = index + direction;
+        if (index < 0 || target < 0 || target >= galleryItems.length) return;
+        const [item] = galleryItems.splice(index, 1);
+        galleryItems.splice(target, 0, item);
+        renderGalleryList();
+        await persistOrder();
+      }
+
+      document.getElementById("add-item-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const title = document.getElementById("new-title").value.trim();
+        const category = document.getElementById("new-category").value;
+        const photo = document.getElementById("new-photo").files[0];
+        if (!title) {
+          toast("Enter a title for the new item.", "error");
+          return;
+        }
+        const btn = document.getElementById("add-item-btn");
+        btn.disabled = true;
+        btn.textContent = "Adding...";
+        try {
+          let imageUrl = "";
+          if (photo) imageUrl = await uploadImage(photo, "gallery");
+          const style = styleFor(category);
+          const maxOrder = galleryItems.reduce((max, i) => Math.max(max, Number(i.sort_order) || 0), -1);
+          const row = {
+            id: newId(),
+            sort_order: maxOrder + 1,
+            title,
+            category,
+            short_desc: document.getElementById("new-short").value.trim(),
+            full_desc: document.getElementById("new-full").value.trim(),
+            image_url: imageUrl,
+            dark_card: style.dark_card,
+            icon_type: style.icon_type,
+          };
+          const { error } = await db.from("portfolio_items").insert(row);
+          if (error) throw error;
+          galleryItems.push(row);
+          e.target.reset();
+          renderGalleryList();
+          toast("Gallery item added.");
+        } catch (err) {
+          toast("Could not add item: " + (err.message || err), "error");
+        }
+        btn.disabled = false;
+        btn.textContent = "Add gallery item";
+      });
+
+      init();
+    })();
+  </script>
+</body>
+</html>
