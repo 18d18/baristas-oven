@@ -322,9 +322,10 @@
         show(editorView);
         document.getElementById("user-email").textContent = session?.user?.email || "";
         try {
-          const [{ data: rows, error }, res] = await Promise.all([
+          const [{ data: rows, error }, res, sectionsRes] = await Promise.all([
             db.from("site_content").select("key,value"),
             fetch("index.html", { cache: "no-store" }),
+            fetch("sections.html", { cache: "no-store" }),
           ]);
           if (error) throw error;
           content = {};
@@ -333,14 +334,16 @@
           if (!res.ok) throw new Error("Could not read index.html");
           const html = await res.text();
           const doc = new DOMParser().parseFromString(html, "text/html");
+          const sectionsHtml = sectionsRes.ok ? await sectionsRes.text() : "";
+          const extraDoc = new DOMParser().parseFromString(sectionsHtml, "text/html");
 
-          textFields = [...doc.querySelectorAll("[data-edit]")].map((el) => ({
+          textFields = [...doc.querySelectorAll("[data-edit]"), ...extraDoc.querySelectorAll("[data-edit]")].map((el) => ({
             key: el.dataset.edit,
             label: el.dataset.editLabel || el.dataset.edit,
             group: el.dataset.editGroup || "Page text",
             fallback: el.textContent.trim(),
           }));
-          imageSlots = [...doc.querySelectorAll("[data-image]")].map((el) => ({
+          imageSlots = [...doc.querySelectorAll("[data-image]"), ...extraDoc.querySelectorAll("[data-image]")].map((el) => ({
             key: el.dataset.image,
             label: el.dataset.imageLabel || el.dataset.image,
             group: el.dataset.imageGroup || "Page photos",
